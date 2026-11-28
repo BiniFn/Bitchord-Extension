@@ -124,6 +124,12 @@ Builds are emitted into `dist/chrome`, `dist/firefox`, and `dist/webkit`.
 ## License
 
 Licensed under the **BitChord Fan Extension Contribute-Back Free License** ([LICENSE](./LICENSE)):
-- You **can** use, study, fork, modify, customize your own instances, contribute to this repo, distribute, and **sell** builds or services using this repository.
-- You **must contribute back** any modifications, improvements, or custom source changes made to your instance or commercial/distributed builds back to [https://github.com/BiniFn/Bitchord-Extension](https://github.com/BiniFn/Bitchord-Extension). Keeping modified forks private without contributing back is not permitted.
-- Upstream [kushagrasinghx/BitChord](https://github.com/kushagrasinghx/BitChord) notices (`GPL-3.0`) remain respected and credited.
+
+- You **can** use, study, fork, modify, customize, and run your own local instance of this repository for personal use.
+- You **can** contribute improvements, modifications, and custom source changes back to this repository.
+- You **cannot** sell, redistribute, publish, share, or otherwise distribute copies or modified versions of this repository, including builds, compiled versions, or customized versions created or stored on your own machine or device.
+- You **cannot** distribute your own builds, forks, or modified instances to other people, whether for free or for payment.
+- Any modifications, improvements, or custom source changes made to your local instance must be contributed back to [BiniFn/BitChord-Extension](https://github.com/BiniFn/Bitchord-Extension). Keeping modified forks or custom source changes private without contributing them back is not permitted.
+- Upstream [kushagrasinghx/BitChord](https://github.com/kushagrasinghx/BitChord) notices and its **GPL-3.0** licensing requirements must remain respected and properly credited.
+
+This license does not grant permission to sell or distribute copies of the project or any derivative builds.
