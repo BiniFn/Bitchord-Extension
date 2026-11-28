@@ -16,7 +16,7 @@
           <img src="/icon/48.png" width="44" height="44" alt="" />
           <div>
             <h1>BitChord Extension Guide</h1>
-            <p class="subtitle">Connect BitChord Web (<span id="version-badge">v0.5.1</span>), Search Browser, Chrome, Firefox &amp; Android Replay</p>
+            <p class="subtitle">Connect BitChord Web (<span id="version-badge">v0.5.2</span>), Search Browser, Chrome, Firefox &amp; Android Replay</p>
           </div>
         </div>
         <div class="hero-ctas">
@@ -52,10 +52,10 @@
 
         <div class="browser-pane" id="pane-search">
           <ol class="steps">
-            <li>Open Search Browser → <strong>Extensions</strong> settings and load the unpacked folder <code>bitchord-extension-chrome (0.4.4)</code>.</li>
+            <li>Open Search Browser → <strong>Extensions</strong> settings and load the dedicated WebKit folder <code>bitchord-extension-webkit (0.5.2)</code> (built specifically for Search Browser &amp; macOS WebKit without Chrome-only manifest warnings).</li>
             <li>After any extension update, <strong>toggle BitChord Off and back On</strong> (or click <strong>Reload Extension Worker</strong> above) so WebKit clears cached scripts and starts the updated background worker.</li>
             <li>Visit <a href="https://music.youtube.com/" target="_blank">music.youtube.com</a> and make sure you are signed into your Google/YouTube account.</li>
-            <li>Open <a href="https://bitchord-8bw.pages.dev/home" target="_blank">bitchord-8bw.pages.dev/home</a> and reload the tab once. Search Browser uses BitChord's built-in <code>proxy.fetch</code> bridge automatically so Home, Search, and streaming work without WebKit CORS errors.</li>
+            <li>Open <a href="https://bitchord-8bw.pages.dev/home" target="_blank">bitchord-8bw.pages.dev/home</a> and reload the tab once. The WebKit build automatically routes YouTube &amp; GoogleVideo calls cleanly via <code>proxy.fetch</code> and normalizes Home shelves.</li>
           </ol>
         </div>
 
@@ -109,8 +109,12 @@
       </section>
 
       <section class="card">
-        <h2>4. Troubleshooting Quick Reference</h2>
+        <h2>4. Troubleshooting &amp; FAQ</h2>
         <div class="faq-list">
+          <div class="faq-item">
+            <h3>Does browser tracking work without keeping Replay open?</h3>
+            <p><strong>Yes!</strong> As long as the extension is enabled, browser playback on <code>bitchord-8bw.pages.dev</code> and <code>music.youtube.com</code> is recorded automatically in the background. You only need <code>replay.html</code> open when importing or exporting Android backup <code>.json</code> files.</p>
+          </div>
           <div class="faq-item">
             <h3>"proxy.fetch isn't available in this version of the extension"</h3>
             <p>Search Browser kept an older <code>background.js</code> worker in memory after updating files on disk. Click <strong>Reload Extension Worker</strong> at the top of this page (or toggle BitChord Off/On in Search Browser's Extensions settings), then reload <code>bitchord-8bw.pages.dev/home</code>.</p>

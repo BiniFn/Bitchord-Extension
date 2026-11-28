@@ -1,5 +1,8 @@
 import { ext } from './ext.ts';
 
+declare const __WEBKIT_BUILD__: boolean;
+const IS_WEBKIT_BUILD = typeof __WEBKIT_BUILD__ !== 'undefined' && __WEBKIT_BUILD__;
+
 type Rule = chrome.declarativeNetRequest.Rule;
 type HeaderInfo = chrome.declarativeNetRequest.ModifyHeaderInfo;
 type ResourceType = chrome.declarativeNetRequest.ResourceType;
@@ -75,17 +78,19 @@ export function initiatorDomainsFor(origins: string[]): string[] {
  */
 export async function applySessionRulesSafe(removeRuleIds: number[], addRules: Rule[]): Promise<void> {
   if (!ext.declarativeNetRequest?.updateSessionRules) return;
-  try {
-    await ext.declarativeNetRequest.updateSessionRules({ removeRuleIds, addRules });
-    return;
-  } catch {
-    // Retry without tabIds: [-1] for browsers like WebKit that restrict negative tabIds
+  const portable = addRules.map((rule) => {
+    const { tabIds: _tabIds, ...restCondition } = rule.condition;
+    return { ...rule, condition: restCondition };
+  });
+  if (!IS_WEBKIT_BUILD) {
+    try {
+      await ext.declarativeNetRequest.updateSessionRules({ removeRuleIds, addRules });
+      return;
+    } catch {
+      // Retry without tabIds: [-1] for engines that restrict negative tabIds
+    }
   }
   try {
-    const portable = addRules.map((rule) => {
-      const { tabIds: _tabIds, ...restCondition } = rule.condition;
-      return { ...rule, condition: restCondition };
-    });
     await ext.declarativeNetRequest.updateSessionRules({ removeRuleIds, addRules: portable });
   } catch {
     // Non-fatal: background fetch with host_permissions bypasses CORS on WebKit anyway
@@ -98,6 +103,18 @@ export async function installRules(origins: string[]): Promise<void> {
   const domains = initiatorDomainsFor(origins);
   dynamicRulesReady = (async () => {
     if (!ext.declarativeNetRequest?.updateDynamicRules) return;
+    if (IS_WEBKIT_BUILD) {
+      // Dedicated WebKit build routes CORS fetches via proxy.fetch; skip Chrome-only response header rules
+      try {
+        await ext.declarativeNetRequest.updateDynamicRules({
+          removeRuleIds: RULE_IDS,
+          addRules: youtubeRules(domains, { includeXOrigin: false, includeResponseHeaders: false }),
+        });
+      } catch {
+        // Non-fatal on WebKit
+      }
+      return;
+    }
     try {
       await ext.declarativeNetRequest.updateDynamicRules({
         removeRuleIds: RULE_IDS,
@@ -138,6 +155,9 @@ const EXTENSION_MUSIC_FETCH_RULE_ID = 101;
 const EXTENSION_STATS_FETCH_RULE_ID = 102;
 const EXTENSION_GOOGLEVIDEO_FETCH_RULE_ID = 103;
 const EXTENSION_VISIONOS_FETCH_RULE_ID = 104;
+const EXTENSION_UA_RULE_ID = 105;
+const DESKTOP_CHROME_UA =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 export async function installExtensionFetchRule(): Promise<void> {
   const own = (id: number, host: string, origin: string): Rule => ({
@@ -167,6 +187,25 @@ export async function installExtensionFetchRule(): Promise<void> {
       },
     ],
   );
+
+  // Best-effort User-Agent normalization on WebKit/Search Browser so YouTube Music serves desktop shelves
+  if (IS_WEBKIT_BUILD && ext.declarativeNetRequest?.updateSessionRules) {
+    try {
+      await ext.declarativeNetRequest.updateSessionRules({
+        removeRuleIds: [EXTENSION_UA_RULE_ID],
+        addRules: [
+          {
+            id: EXTENSION_UA_RULE_ID,
+            priority: 1,
+            condition: { urlFilter: '||music.youtube.com/', resourceTypes: [XHR_TYPE] },
+            action: { type: MODIFY_HEADERS, requestHeaders: [set('User-Agent', DESKTOP_CHROME_UA)] },
+          },
+        ],
+      });
+    } catch {
+      // Non-fatal if engine forbids setting User-Agent
+    }
+  }
 }
 
 const SPOTIFY_RULE_IDS = [300, 301, 302];

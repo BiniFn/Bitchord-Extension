@@ -56,9 +56,20 @@ test('Built Chrome and Firefox manifests are valid MV3 and pin exact Chrome ID',
   const firefoxManifest = JSON.parse(
     fs.readFileSync('/Users/amela/Visual Studio Code/bitchord-extension-firefox (0.4.4)/manifest.json', 'utf8'),
   );
+  const webkitManifest = JSON.parse(
+    fs.readFileSync(path.join(root, 'dist/webkit/manifest.json'), 'utf8'),
+  );
 
   assert.ok(fs.existsSync('/Users/amela/Visual Studio Code/bitchord-extension-chrome (0.4.4)/tutorial.html'));
   assert.ok(fs.existsSync('/Users/amela/Visual Studio Code/bitchord-extension-firefox (0.4.4)/tutorial.html'));
+  assert.ok(fs.existsSync(path.join(root, 'dist/webkit/tutorial.html')));
+
+  // WebKit dedicated manifest omits Chrome-only keys while preserving MAIN-world page-proxy
+  assert.equal(webkitManifest.manifest_version, 3);
+  assert.equal(webkitManifest.background.service_worker, 'background.js');
+  assert.equal(webkitManifest.key, undefined);
+  assert.equal(webkitManifest.externally_connectable, undefined);
+  assert.ok(webkitManifest.content_scripts.some((cs) => cs.js.includes('content-scripts/page-proxy.js') && cs.world === 'MAIN'));
 
   const replayHtml = fs.readFileSync('/Users/amela/Visual Studio Code/bitchord-extension-chrome (0.4.4)/replay.html', 'utf8');
   assert.match(replayHtml, /replay\.css\?v=/);
@@ -624,5 +635,34 @@ test('proxyFetch enforces YouTube/GoogleVideo allowlist, omits credentials, and 
   assert.equal(mediaRes.bodyEncoding, 'base64');
   assert.equal(seenFetches[1].init.referrerPolicy, 'no-referrer');
 
-  await assert.rejects(() => ytFetchMod.proxyFetch({ url: 'https://evil.example.com/' }), { code: 'forbidden'   });
+  await assert.rejects(() => ytFetchMod.proxyFetch({ url: 'https://evil.example.com/' }), { code: 'forbidden' });
+
+  // Home browse normalizer drops unsupported ItemSection banners on FEmusic_home without losing carousels
+  const rawHomeJson = JSON.stringify({
+    contents: {
+      singleColumnBrowseResultsRenderer: {
+        tabs: [
+          {
+            tabRenderer: {
+              endpoint: { browseEndpoint: { browseId: 'FEmusic_home' } },
+              content: {
+                sectionListRenderer: {
+                  contents: [
+                    { itemSectionRenderer: { contents: [{ messageRenderer: { text: { runs: [{ text: 'Banner' }] } } }] } },
+                    { itemSectionRenderer: { contents: [{ musicCarouselShelfRenderer: { header: { title: 'Hoisted' } } }] } },
+                    { musicCarouselShelfRenderer: { header: { title: 'Main Shelf' } } },
+                  ],
+                },
+              },
+            },
+          },
+        ],
+      },
+    },
   });
+  const sanitized = JSON.parse(ytFetchMod.sanitizeHomeBrowseJson(rawHomeJson, JSON.stringify({ browseId: 'FEmusic_home' })));
+  const shelves = sanitized.contents.singleColumnBrowseResultsRenderer.tabs[0].tabRenderer.content.sectionListRenderer.contents;
+  assert.equal(shelves.length, 2);
+  assert.equal(shelves[0].musicCarouselShelfRenderer.header.title, 'Hoisted');
+  assert.equal(shelves[1].musicCarouselShelfRenderer.header.title, 'Main Shelf');
+});

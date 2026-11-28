@@ -65,6 +65,8 @@ function createManifest(browser) {
       'https://www.youtube.com/*',
       'https://*.youtube.com/*',
       'https://*.googlevideo.com/*',
+      'https://suggestqueries-clients6.youtube.com/*',
+      'https://suggestqueries.google.com/*',
       'https://open.spotify.com/*',
       'https://accounts.spotify.com/*',
       'https://api-partner.spotify.com/*',
@@ -119,6 +121,16 @@ function createManifest(browser) {
     };
   }
 
+  if (browser === 'webkit') {
+    // Dedicated clean MV3 manifest for Search Browser & Safari WebKit (no Chrome-only key/externally_connectable warnings)
+    return {
+      ...base,
+      background: {
+        service_worker: 'background.js',
+      },
+    };
+  }
+
   return {
     ...base,
     externally_connectable: {
@@ -161,9 +173,10 @@ async function buildTarget(browser, outDirs) {
     outdir: primaryOut,
     bundle: true,
     format: 'iife',
-    target: browser === 'firefox' ? ['firefox128'] : ['chrome116'],
+    target: browser === 'firefox' ? ['firefox128'] : browser === 'webkit' ? ['safari17'] : ['chrome116'],
     define: {
       __DISCORD_PRESENCE__: 'true',
+      __WEBKIT_BUILD__: browser === 'webkit' ? 'true' : 'false',
     },
     minify: true,
     sourcemap: false,
@@ -224,12 +237,15 @@ async function buildTarget(browser, outDirs) {
 const localParent = '/Users/amela/Visual Studio Code';
 const chromeTargets = [path.join(root, 'dist/chrome')];
 const firefoxTargets = [path.join(root, 'dist/firefox')];
+const webkitTargets = [path.join(root, 'dist/webkit')];
 if (fs.existsSync(localParent)) {
   chromeTargets.push(path.join(localParent, 'bitchord-extension-chrome (0.4.4)'));
   firefoxTargets.push(path.join(localParent, 'bitchord-extension-firefox (0.4.4)'));
+  webkitTargets.push(path.join(localParent, `bitchord-extension-webkit (${VERSION})`));
 }
 
 await buildTarget('chrome', chromeTargets);
 await buildTarget('firefox', firefoxTargets);
+await buildTarget('webkit', webkitTargets);
 
-console.log(`Built BitChord extension v${VERSION} for Chrome and Firefox.`);
+console.log(`Built BitChord extension v${VERSION} for Chrome, Firefox, and WebKit.`);

@@ -8,6 +8,9 @@ import {
   type TrackerMainSnapshot,
 } from '../shared/protocol.ts';
 
+declare const __WEBKIT_BUILD__: boolean;
+const IS_WEBKIT_BUILD = typeof __WEBKIT_BUILD__ !== 'undefined' && __WEBKIT_BUILD__;
+
 declare global {
   interface Window {
     __bitchordPageProxyLoaded?: boolean;
@@ -19,6 +22,8 @@ const PROXY_HOSTS = new Set([
   'music.youtube.com',
   'youtube.com',
   's.youtube.com',
+  'suggestqueries-clients6.youtube.com',
+  'suggestqueries.google.com',
   'i.ytimg.com',
   'yt3.ggpht.com',
   'yt3.googleusercontent.com',
@@ -189,7 +194,7 @@ function toFetchResponse(res: HttpResponse, requestUrl: string, method: string):
 
 function installFetchProxy(): void {
   const nativeFetch = window.fetch.bind(window);
-  let preferProxy = looksLikeAppleWebKit();
+  let preferProxy = IS_WEBKIT_BUILD || looksLikeAppleWebKit();
   ensureMessageListener();
 
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {

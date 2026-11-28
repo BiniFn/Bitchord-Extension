@@ -226,6 +226,14 @@ function renderNowPlaying(): void {
   box.replaceChildren(art, who, badge);
 }
 
+function compactDur(ms: number): string {
+  const min = Math.round(ms / 60_000);
+  if (min < 60) return `${min}m`;
+  const h = Math.floor(min / 60);
+  const rem = min % 60;
+  return rem > 0 ? `${h}h ${rem}m` : `${h}h`;
+}
+
 function renderReplayCard(): void {
   const card = document.getElementById('replay-card')!;
   const openBtn = button('Replay & Sync', () => {
@@ -236,9 +244,9 @@ function renderReplayCard(): void {
     return;
   }
   const { combined } = replayOutcome;
-  const totalMin = Math.round(combined.summary.totalMs / 60_000);
-  const browserMin = Math.round(combined.browserTotalMs / 60_000);
-  const mobileMin = Math.round(combined.mobileTotalMs / 60_000);
+  const totalLabel = compactDur(combined.summary.totalMs);
+  const browserLabel = compactDur(combined.browserTotalMs);
+  const mobileLabel = compactDur(combined.mobileTotalMs);
 
   const row = el('div', 'row account');
   const icon = el('span', 'avatar');
@@ -249,13 +257,13 @@ function renderReplayCard(): void {
   icon.textContent = '▶';
   const who = el('span', 'who');
   who.append(
-    el('span', 'title', `Replay · ${totalMin.toLocaleString()} min`),
+    el('span', 'title', `Replay · ${totalLabel} · ${combined.summary.totalPlays.toLocaleString()} plays`),
     el(
       'span',
       'detail',
       combined.peer
-        ? `Web ${browserMin}m + Phone ${mobileMin}m · ${combined.summary.totalPlays} plays`
-        : `Browser ${browserMin}m · ${combined.browserTotalPlays} plays · Tap to sync phone`,
+        ? `Web ${browserLabel} · Phone ${mobileLabel}`
+        : `Browser ${browserLabel} · Tap to sync phone`,
     ),
   );
   row.append(icon, who, openBtn);
