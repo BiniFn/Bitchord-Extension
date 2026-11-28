@@ -29,9 +29,9 @@ Pre-built ZIP packages are published on the [**Releases**](https://github.com/Bi
 
 | Browser | Release ZIP | Target Folder | Highlights |
 | :--- | :--- | :--- | :--- |
-| **Search Browser (macOS WebKit)** | `bitchord-extension-webkit-v0.5.2.zip` | `dist/webkit` | Clean WebKit MV3 manifest (no Chrome-only keys), immediate `proxy.fetch` CORS bridge, Home feed shelf sanitizer |
-| **Google Chrome / Chromium** | `bitchord-extension-chrome-v0.5.2.zip` | `dist/chrome` | MV3 service worker + pinned Chrome ID + `externally_connectable` fast-path |
-| **Mozilla Firefox (128+)** | `bitchord-extension-firefox-v0.5.2.zip` | `dist/firefox` | MV3 `background.scripts` + Gecko `browser_specific_settings` |
+| **Search Browser (macOS WebKit)** | `bitchord-extension-webkit-v0.5.3.zip` | `dist/webkit` | Clean WebKit MV3 manifest (no Chrome-only keys), relay-injected `page-proxy`, persistent Replay vault, Home feed shelf sanitizer |
+| **Google Chrome / Chromium** | `bitchord-extension-chrome-v0.5.3.zip` | `dist/chrome` | MV3 service worker + pinned Chrome ID + `externally_connectable` fast-path |
+| **Mozilla Firefox (128+)** | `bitchord-extension-firefox-v0.5.3.zip` | `dist/firefox` | MV3 `background.scripts` + Gecko `browser_specific_settings` |
 
 ---
 
@@ -39,6 +39,8 @@ Pre-built ZIP packages are published on the [**Releases**](https://github.com/Bi
 
 ### 1. Search Browser (`searchbrowser.app` / WebKit) & Cross-Browser Fixes
 - **Dedicated `webkit` Build Target (`bitchord-extension-webkit`):** Strips Chrome-specific manifest fields (`key`, `externally_connectable`) and enables the background CORS proxy from frame 0, avoiding WebKit `declarativeNetRequest` `Load failed` errors.
+- **WebKit Replay Tracking Fix:** The WebKit manifest no longer declares a `MAIN`-world content script (unsupported in WKWebView-based browsers, which left Replay empty). Instead the isolated `relay.js` injects `page-proxy.js` into the page (waiting for `documentElement`), restoring media/`MediaSession` capture and Replay tracking in Search Browser.
+- **Persistent Replay Vault (survives reinstall):** Browser Replay history is mirrored into the BitChord site's own `localStorage` (`bitchord.replay.vault` on `bitchord-8bw.pages.dev`), which is **not** wiped when you remove/reinstall the extension. On the next visit after a reinstall, the extension automatically restores your history — no more lost stats. Mirroring runs in the background while a BitChord tab is open (on load, tab focus, and periodically).
 - **Anonymous `proxy.fetch` Fallback (`page-proxy.content.ts` + `ytFetch.ts`):** Routes page fetches for `www.youtube.com/sw.js_data`, `s/player/*`, `youtubei`, search suggestions, and `googlevideo.com` audio segments cleanly through extension permissions (`credentials: 'omit'`).
 - **Home Feed Shelf Sanitizer (`sanitizeHomeBrowseJson`):** Unwraps/strips YouTube Music `itemSectionRenderer` promo or unsupported-browser banners inside `FEmusic_home` so YouTube.js does not fail with `Expected node of any type MusicCarouselShelf, MusicTasteBuildersShelf, got ItemSection`.
 - **Resilient Cache Busting & Stale-Worker Recovery:** Version-stamped `.css` / `.js` asset links + one-click **Reload Extension Worker** banner inside Replay & Tutorial pages.
@@ -50,7 +52,7 @@ Pre-built ZIP packages are published on the [**Releases**](https://github.com/Bi
 - **Lyrics Fetcher:** Permission-gated cross-origin lyric provider bridge (`grant.html`).
 
 ### 3. Upgraded Replay Dashboard (`replay.html`)
-- **Tracks Automatically in the Background:** Plays on [`bitchord-8bw.pages.dev/home`](https://bitchord-8bw.pages.dev/home) (via `MAIN`-world `HTMLMediaElement` + `MediaSession` hooks) and [`music.youtube.com`](https://music.youtube.com/) record **automatically** even when `replay.html` and the popup are closed.
+- **Tracks Automatically in the Background:** Plays on [`bitchord-8bw.pages.dev/home`](https://bitchord-8bw.pages.dev/home) (via `MAIN`-world `HTMLMediaElement` + `MediaSession` hooks) and [`music.youtube.com`](https://music.youtube.com/) record **automatically** even when `replay.html` and the popup are closed, and are mirrored to the persistent **Replay Vault** so they survive an extension reinstall.
 - **Apple Music-Inspired Analytics:**
   - Blurred-artwork **Hero Cards** for Total Listening Time (Web vs. Phone split bar), `#1 Song`, `#1 Artist`, and `#1 Album` with direct BitChord Web links.
   - **KPI Strip:** Active Days, Longest & Current Streaks, Peak Listening Hour & Listener Persona (*Night Owl*, *Early Bird*, *Afternoon Flow*, *Evening Prime*), Busiest Day (with `#1 Song` of that day), Catalog Depth, and Avg Play Duration.
@@ -106,7 +108,7 @@ Builds are emitted into `dist/chrome`, `dist/firefox`, and `dist/webkit`.
 - `src/entrypoints/replay/` — Replay dashboard, analytics, Story slideshow, PNG poster generator, debugger, and Android sync UI
 - `src/entrypoints/tutorial/` — Live connection check & multi-browser setup tutorial
 - `src/entrypoints/popup/`, `discord/`, `grant/` — Toolbar popup, Discord connect window, lyrics permission grant window
-- `src/lib/` — `bucketMath.ts`, `replayStore.ts`, `mobileSync.ts`, `ytAuth.ts`, `ytFetch.ts`, `spotify.ts`, `discord.ts`, `rules.ts`, `lyricsFetch.ts`, `cookies.ts`, `ext.ts`
+- `src/lib/` — `bucketMath.ts`, `replayStore.ts`, `replayVault.ts`, `mobileSync.ts`, `ytAuth.ts`, `ytFetch.ts`, `spotify.ts`, `discord.ts`, `rules.ts`, `lyricsFetch.ts`, `cookies.ts`, `ext.ts`
 - `tests/extension.test.mjs` — Automated unit & integration tests across Chrome, Firefox, and WebKit builds
 
 </details>

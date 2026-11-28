@@ -267,6 +267,41 @@ export async function clearLocalBuckets(): Promise<void> {
   await ext.storage.local.remove([LOCAL_INDEX_KEY, ...keys.map((k) => `${LOCAL_MONTH_PREFIX}${k}`)]);
 }
 
+/**
+ * Replaces the entire stored browser Replay history with the supplied buckets.
+ * Used to restore from the persistent page-origin vault after a reinstall.
+ */
+export async function replaceLocalBuckets(buckets: StoredBucket[]): Promise<void> {
+  if (flushTimer) {
+    clearTimeout(flushTimer);
+    flushTimer = null;
+  }
+  const clean = (Array.isArray(buckets) ? buckets : [])
+    .filter((b) => b && typeof b.month === 'string' && /^\d{4}-\d{2}$/.test(b.month))
+    .map(cloneBucket)
+    .sort((a, b) => a.month.localeCompare(b.month))
+    .slice(-KEEP_MONTHS);
+
+  const prevKeys = await loadLocalMonthKeys();
+  const removeKeys = [LOCAL_INDEX_KEY, ...prevKeys.map((k) => `${LOCAL_MONTH_PREFIX}${k}`)];
+  if (removeKeys.length) await ext.storage.local.remove(removeKeys);
+
+  const setObj: Record<string, unknown> = {};
+  const nextKeys: string[] = [];
+  for (const b of clean) {
+    trimBucket(b);
+    setObj[`${LOCAL_MONTH_PREFIX}${b.month}`] = b;
+    nextKeys.push(b.month);
+  }
+  setObj[LOCAL_INDEX_KEY] = nextKeys;
+  openBucket = null;
+  await ext.storage.local.set(setObj);
+
+  const totalMs = clean.reduce((sum, b) => sum + b.tracks.reduce((s, t) => s + (t.ms ?? 0), 0), 0);
+  const totalPlays = clean.reduce((sum, b) => sum + b.tracks.reduce((s, t) => s + (t.plays ?? 0), 0), 0);
+  onReplayChanged?.({ totalMs, totalPlays });
+}
+
 function recordIntoBucket(bucket: StoredBucket, track: TrackSample, playedMs: number, countsAsPlay: boolean, nowMs: number): void {
   const at = new Date(nowMs);
   const dayKey = formatDateIso(at);

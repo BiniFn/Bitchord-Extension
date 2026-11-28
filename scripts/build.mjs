@@ -122,12 +122,16 @@ function createManifest(browser) {
   }
 
   if (browser === 'webkit') {
-    // Dedicated clean MV3 manifest for Search Browser & Safari WebKit (no Chrome-only key/externally_connectable warnings)
+    // Dedicated clean MV3 manifest for Search Browser & Safari WebKit.
+    // Drops the MAIN-world content-script declaration (poorly supported in
+    // WKWebView-based browsers); the isolated relay injects page-proxy.js into
+    // the page instead, which also restores Replay tracking on WebKit.
     return {
       ...base,
       background: {
         service_worker: 'background.js',
       },
+      content_scripts: base.content_scripts.filter((cs) => cs.world !== 'MAIN'),
     };
   }
 

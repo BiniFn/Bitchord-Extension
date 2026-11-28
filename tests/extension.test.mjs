@@ -69,7 +69,16 @@ test('Built Chrome and Firefox manifests are valid MV3 and pin exact Chrome ID',
   assert.equal(webkitManifest.background.service_worker, 'background.js');
   assert.equal(webkitManifest.key, undefined);
   assert.equal(webkitManifest.externally_connectable, undefined);
-  assert.ok(webkitManifest.content_scripts.some((cs) => cs.js.includes('content-scripts/page-proxy.js') && cs.world === 'MAIN'));
+  // WebKit drops the MAIN-world content script (relay injects page-proxy.js instead)
+  // but keeps the isolated relay + tracker and the web-accessible page-proxy resource.
+  assert.ok(!webkitManifest.content_scripts.some((cs) => cs.world === 'MAIN'));
+  assert.ok(webkitManifest.content_scripts.some((cs) => cs.js.includes('content-scripts/relay.js')));
+  assert.ok(webkitManifest.content_scripts.some((cs) => cs.js.includes('content-scripts/tracker.js')));
+  assert.ok(
+    webkitManifest.web_accessible_resources.some((war) =>
+      war.resources.some((r) => r.includes('content-scripts/page-proxy.js')),
+    ),
+  );
 
   const replayHtml = fs.readFileSync('/Users/amela/Visual Studio Code/bitchord-extension-chrome (0.4.4)/replay.html', 'utf8');
   assert.match(replayHtml, /replay\.css\?v=/);
@@ -511,6 +520,80 @@ test('Background handles popup & bitchord-8bw.pages.dev ping, yt.authState cooki
   assert.ok(Array.isArray(summaryRes.result.openTabsList));
   assert.ok(Array.isArray(summaryRes.result.trackerDebug?.logs));
   });
+
+test('Replay vault mirrors history and restores after reinstall without double counting', async () => {
+  const storage = {};
+  const mockChrome = {
+    runtime: { id: 'pkddffeebcmhhanjcigilehaeonkkfih', getManifest: () => ({ version: '0.5.3' }) },
+    storage: {
+      local: {
+        get: async (keys) => {
+          if (typeof keys === 'string') return { [keys]: storage[keys] };
+          const out = {};
+          for (const k of keys) out[k] = storage[k];
+          return out;
+        },
+        set: async (obj) => Object.assign(storage, obj),
+        remove: async (keys) => {
+          for (const k of Array.isArray(keys) ? keys : [keys]) delete storage[k];
+        },
+      },
+    },
+  };
+
+  const vault = await loadTsModule('src/lib/replayVault.ts', { chrome: mockChrome });
+  const bm = await loadTsModule('src/lib/bucketMath.ts');
+
+  // Empty extension has no data to mirror.
+  const empty = await vault.buildReplayVault();
+  assert.equal(empty.hasData, false);
+
+  // Seed one browser month bucket directly into extension storage.
+  const b = bm.emptyBucket('2026-11');
+  b.tracks.push({
+    id: 'vid12345678',
+    title: 'Vault Song',
+    artist: 'Ado',
+    album: null,
+    albumId: null,
+    artistId: null,
+    art: null,
+    ms: 120000,
+    plays: 1,
+    last: 1000,
+    days: { '2026-11-28': { ms: 120000, plays: 1 } },
+  });
+  b.days['28'] = 120000;
+  storage['replay.local.months'] = ['2026-11'];
+  storage['replay.local.month.2026-11'] = b;
+
+  const snap = await vault.buildReplayVault();
+  assert.equal(snap.hasData, true);
+  const parsed = JSON.parse(snap.json);
+  assert.equal(parsed.buckets.length, 1);
+  assert.equal(parsed.buckets[0].tracks[0].title, 'Vault Song');
+
+  // Simulate extension removal: wipe extension storage (origin vault json survives).
+  for (const k of Object.keys(storage)) delete storage[k];
+  assert.equal((await vault.buildReplayVault()).hasData, false);
+
+  // Restore from the saved snapshot.
+  const res = await vault.restoreReplayVault(snap.json);
+  assert.equal(res.restored, true);
+  assert.equal(res.months, 1);
+  const restored = await vault.buildReplayVault();
+  assert.equal(JSON.parse(restored.json).buckets[0].tracks[0].ms, 120000);
+
+  // Restoring again must not clobber or double-count existing data.
+  const res2 = await vault.restoreReplayVault(snap.json);
+  assert.equal(res2.restored, false);
+  assert.equal(res2.reason, 'existing-data');
+
+  // Malformed input is rejected safely.
+  const bad = await vault.restoreReplayVault('not json');
+  assert.equal(bad.restored, false);
+  assert.equal(bad.reason, 'invalid-json');
+});
 
 test('sanitizeArtworkUrl blocks local Android file:// URIs and computeSummary returns streaks & habits', async () => {
   const bm = await loadTsModule('src/lib/bucketMath.ts');

@@ -51,7 +51,7 @@ const META_KEY = 'replay.sync.meta';
 const APP_TAG = 'bitchord';
 const SCHEMA_VERSION = 1;
 
-async function getSyncMeta(): Promise<SyncMeta> {
+export async function getSyncMeta(): Promise<SyncMeta> {
   const stored = (await ext.storage.local.get(META_KEY))[META_KEY] as Partial<SyncMeta> | undefined;
   const meta: SyncMeta = {
     browserDeviceId: stored?.browserDeviceId ?? crypto.randomUUID(),
@@ -74,6 +74,10 @@ export async function updateSyncMeta(change: Partial<SyncMeta>): Promise<SyncMet
 
 export async function getMobilePeer(): Promise<MobilePeerState | null> {
   return ((await ext.storage.local.get(PEER_KEY))[PEER_KEY] as MobilePeerState | undefined) ?? null;
+}
+
+export async function setMobilePeer(peer: MobilePeerState): Promise<void> {
+  await ext.storage.local.set({ [PEER_KEY]: peer });
 }
 
 export async function clearMobilePeer(): Promise<void> {

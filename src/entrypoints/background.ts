@@ -37,6 +37,7 @@ import {
   setTrackerSettings,
   type TrackerSettings,
 } from '../lib/replayStore.ts';
+import { buildReplayVault, restoreReplayVault } from '../lib/replayVault.ts';
 import { ensureRules, installRules } from '../lib/rules.ts';
 import * as spotify from '../lib/spotify.ts';
 import { authState, invalidateAccounts, isSessionCookie, selectChannel, setConnected } from '../lib/ytAuth.ts';
@@ -67,6 +68,8 @@ const REPLAY_INTERNAL_METHODS = new Set([
   'replay.clearLocal',
   'replay.updateSettings',
   'replay.updateMeta',
+  'replay.readVault',
+  'replay.writeVault',
 ]);
 
 // Cache recent Discord/page track info so BitChord Web tracks without videoId in MediaSession can enrich their ID/album
@@ -88,11 +91,15 @@ function originOf(sender: chrome.runtime.MessageSender): string | null {
 function allowed(sender: chrome.runtime.MessageSender, method?: string): boolean {
   if (isOwnExtensionSender(sender)) return true;
   const origin = originOf(sender);
+  // Our own content scripts (relay/tracker) always carry our extension id. Trust
+  // them even when a WebKit engine fails to populate sender.origin, so Replay
+  // sampling and vault sync keep working in Search Browser.
+  const ownContentScript = sender.id === ext.runtime.id;
   if (method === 'replay.sample' || method === 'replay.stopped') {
-    return (sender.id === ext.runtime.id || sender.id === undefined) && isTrackableOrigin(origin);
+    return ownContentScript || (sender.id === undefined && isTrackableOrigin(origin));
   }
   if (REPLAY_INTERNAL_METHODS.has(method ?? '')) {
-    return isAllowedSiteOrigin(origin);
+    return ownContentScript || isAllowedSiteOrigin(origin);
   }
   return isAllowedSiteOrigin(origin);
 }
@@ -356,6 +363,17 @@ async function handle(request: BridgeRequest, sender: chrome.runtime.MessageSend
       case 'replay.updateMeta': {
         const updated = await updateSyncMeta(params as { browserDeviceName?: string; deduplicateMerged?: boolean });
         return okResponse(request.id, updated);
+      }
+      case 'replay.readVault': {
+        const snapshot = await buildReplayVault();
+        return okResponse(request.id, snapshot);
+      }
+      case 'replay.writeVault': {
+        const result = await restoreReplayVault(String(params.raw ?? ''));
+        if (result.restored) {
+          broadcast({ event: 'replay.updated', data: { totalMs: 0, totalPlays: 0 } });
+        }
+        return okResponse(request.id, result);
       }
       default:
         return errorResponse(request.id, 'unsupported', `${request.method} isn't available in this version of the extension.`);
