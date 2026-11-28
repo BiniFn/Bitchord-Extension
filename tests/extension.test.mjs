@@ -64,21 +64,19 @@ test('Built Chrome and Firefox manifests are valid MV3 and pin exact Chrome ID',
   assert.ok(fs.existsSync('/Users/amela/Visual Studio Code/bitchord-extension-firefox (0.4.4)/tutorial.html'));
   assert.ok(fs.existsSync(path.join(root, 'dist/webkit/tutorial.html')));
 
-  // WebKit dedicated manifest omits Chrome-only keys while preserving MAIN-world page-proxy
+  // WebKit dedicated manifest keeps the MAIN-world page-proxy at document_start so
+  // the fetch proxy is ready before the web player's first home-feed request.
   assert.equal(webkitManifest.manifest_version, 3);
   assert.equal(webkitManifest.background.service_worker, 'background.js');
   assert.equal(webkitManifest.key, undefined);
   assert.equal(webkitManifest.externally_connectable, undefined);
-  // WebKit drops the MAIN-world content script (relay injects page-proxy.js instead)
-  // but keeps the isolated relay + tracker and the web-accessible page-proxy resource.
-  assert.ok(!webkitManifest.content_scripts.some((cs) => cs.world === 'MAIN'));
-  assert.ok(webkitManifest.content_scripts.some((cs) => cs.js.includes('content-scripts/relay.js')));
-  assert.ok(webkitManifest.content_scripts.some((cs) => cs.js.includes('content-scripts/tracker.js')));
   assert.ok(
-    webkitManifest.web_accessible_resources.some((war) =>
-      war.resources.some((r) => r.includes('content-scripts/page-proxy.js')),
+    webkitManifest.content_scripts.some(
+      (cs) => cs.js.includes('content-scripts/page-proxy.js') && cs.world === 'MAIN',
     ),
   );
+  assert.ok(webkitManifest.content_scripts.some((cs) => cs.js.includes('content-scripts/relay.js')));
+  assert.ok(webkitManifest.content_scripts.some((cs) => cs.js.includes('content-scripts/tracker.js')));
 
   const replayHtml = fs.readFileSync('/Users/amela/Visual Studio Code/bitchord-extension-chrome (0.4.4)/replay.html', 'utf8');
   assert.match(replayHtml, /replay\.css\?v=/);

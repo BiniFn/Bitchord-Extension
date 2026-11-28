@@ -123,15 +123,15 @@ function createManifest(browser) {
 
   if (browser === 'webkit') {
     // Dedicated clean MV3 manifest for Search Browser & Safari WebKit.
-    // Drops the MAIN-world content-script declaration (poorly supported in
-    // WKWebView-based browsers); the isolated relay injects page-proxy.js into
-    // the page instead, which also restores Replay tracking on WebKit.
+    // Keeps the MAIN-world page-proxy content script at document_start so the
+    // fetch proxy is installed BEFORE the BitChord web player's first home-feed
+    // request (otherwise the page renders blank). Replay tracking on WebKit is
+    // fixed in the background allowlist instead (trust own content scripts).
     return {
       ...base,
       background: {
         service_worker: 'background.js',
       },
-      content_scripts: base.content_scripts.filter((cs) => cs.world !== 'MAIN'),
     };
   }
 
