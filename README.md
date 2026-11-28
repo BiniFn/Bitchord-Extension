@@ -29,9 +29,9 @@ Pre-built ZIP packages are published on the [**Releases**](https://github.com/Bi
 
 | Browser | Release ZIP | Target Folder | Highlights |
 | :--- | :--- | :--- | :--- |
-| **Search Browser (macOS WebKit)** | `bitchord-extension-webkit-v0.5.3.zip` | `dist/webkit` | Clean WebKit MV3 manifest (no Chrome-only keys), relay-injected `page-proxy`, persistent Replay vault, Home feed shelf sanitizer |
-| **Google Chrome / Chromium** | `bitchord-extension-chrome-v0.5.3.zip` | `dist/chrome` | MV3 service worker + pinned Chrome ID + `externally_connectable` fast-path |
-| **Mozilla Firefox (128+)** | `bitchord-extension-firefox-v0.5.3.zip` | `dist/firefox` | MV3 `background.scripts` + Gecko `browser_specific_settings` |
+| **Search Browser (macOS WebKit)** | `bitchord-extension-webkit-v0.5.4.zip` | `dist/webkit` | Clean WebKit MV3 manifest (no Chrome-only keys), relay-injected `page-proxy`, persistent Replay vault, Home feed shelf sanitizer |
+| **Google Chrome / Chromium** | `bitchord-extension-chrome-v0.5.4.zip` | `dist/chrome` | MV3 service worker + pinned Chrome ID + `externally_connectable` fast-path |
+| **Mozilla Firefox (128+)** | `bitchord-extension-firefox-v0.5.4.zip` | `dist/firefox` | MV3 `background.scripts` + Gecko `browser_specific_settings` |
 
 ---
 
