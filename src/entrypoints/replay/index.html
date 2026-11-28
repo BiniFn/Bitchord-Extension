@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <title>BitChord Replay &amp; Mobile Sync</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..800&display=swap" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="topbar">
+        <div class="brand">
+          <img src="/icon/48.png" width="38" height="38" alt="" />
+          <div>
+            <div class="title-row">
+              <h1>Replay</h1>
+              <span class="badge-period" id="period-label">All time</span>
+            </div>
+            <p class="subtitle" id="sub-meta">Browser + Android listening statistics</p>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <a class="btn btn-ghost" id="open-tutorial" href="./tutorial.html" target="_blank">Tutorial</a>
+          <button class="btn btn-story" id="play-story" disabled>▶ Play Story</button>
+          <button class="btn btn-secondary" id="save-poster" disabled>Save Poster PNG</button>
+          <div class="source-pills" id="source-pills">
+            <button data-source="combined" class="active">Combined</button>
+            <button data-source="browser">Browser</button>
+            <button data-source="mobile">Mobile</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="stale-banner hidden" id="stale-banner">
+        <div>
+          <strong>Extension worker update pending</strong>
+          <span id="stale-msg">Your browser is still running an older background worker in memory. Reload it once to apply all Replay &amp; Search Browser fixes.</span>
+        </div>
+        <button class="btn btn-primary btn-sm" id="reload-ext-banner">Reload Extension</button>
+      </div>
+
+      <div class="live-banner" id="live-banner">
+        <div class="live-left">
+          <span class="live-dot" id="live-dot"></span>
+          <img class="live-art hidden" id="live-art" alt="" referrerpolicy="no-referrer" />
+          <div class="live-text">
+            <strong id="live-title">Checking active browser music tabs…</strong>
+            <span id="live-sub">Open BitChord Web (bitchord-8bw.pages.dev/home) or YouTube Music to track browser listens.</span>
+          </div>
+        </div>
+        <div class="live-actions">
+          <button class="btn btn-ghost btn-sm" id="toggle-debugger">Live Tracker Log</button>
+          <button class="btn btn-ghost btn-sm" id="rescan-tabs">Sync Open Tabs</button>
+        </div>
+      </div>
+
+      <section class="debug-panel hidden" id="debug-panel">
+        <div class="debug-head">
+          <div>
+            <h3>Live Browser Tracking Debugger</h3>
+            <p class="sync-sub" id="debug-meta">Worker status &amp; open music tabs</p>
+          </div>
+          <div class="debug-btns">
+            <a class="btn btn-ghost btn-sm" id="open-web-player" href="https://bitchord-8bw.pages.dev/home" target="_blank">Open Web Player</a>
+            <button class="btn btn-ghost btn-sm" id="reload-ext-debug">Reload Worker</button>
+          </div>
+        </div>
+        <div class="debug-grid">
+          <div class="debug-box">
+            <div class="kpi-label">Open Music Tabs &amp; Active Sessions</div>
+            <ul class="debug-list" id="debug-tabs"></ul>
+          </div>
+          <div class="debug-box">
+            <div class="kpi-label">Recent Tracker Events</div>
+            <ul class="debug-list" id="debug-logs"></ul>
+          </div>
+        </div>
+      </section>
+
+      <nav class="period-tabs" id="period-tabs">
+        <button data-period="THIS_WEEK">This Week</button>
+        <button data-period="THIS_MONTH">This Month</button>
+        <button data-period="THIS_YEAR">This Year</button>
+        <button data-period="ALL_TIME" class="active">All Time</button>
+      </nav>
+
+      <section class="hero-grid" id="hero-grid"></section>
+
+      <section class="kpi-grid" id="kpi-grid"></section>
+
+      <section class="insights-grid" id="insights-grid"></section>
+
+      <section class="charts-toolbar">
+        <div class="search-wrap">
+          <input
+            type="search"
+            id="chart-search"
+            placeholder="Filter songs, artists, or albums…"
+            autocomplete="off"
+          />
+          <span class="search-count" id="search-count"></span>
+        </div>
+        <div class="sort-pills" id="sort-pills">
+          <button data-sort="ms" class="active">Sort: Time</button>
+          <button data-sort="plays">Sort: Plays</button>
+        </div>
+      </section>
+
+      <section class="charts" id="charts"></section>
+
+      <section class="sync-panel" id="sync-panel">
+        <div class="sync-head">
+          <div>
+            <h2>Mobile App Sync (Android ↔ Browser)</h2>
+            <p class="sync-sub" id="sync-status">
+              Put your Android backup JSON below to merge phone + browser listening, then export the combined backup back to your phone.
+            </p>
+          </div>
+          <span class="snapshot-badge hidden" id="snapshot-badge"></span>
+        </div>
+
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="import-file" accept=".json,application/json" hidden />
+          <div class="drop-title">Drop your <code>bitchord-backup.json</code> here, or click to pick file</div>
+          <div class="drop-hint">On Android: Settings → Your data → Export data</div>
+        </label>
+
+        <div class="sync-actions">
+          <button type="button" class="btn btn-secondary" id="put-sync-btn">Put Phone Sync File (.json)</button>
+          <button type="button" class="btn btn-primary" id="export-backup">Export Merged Backup for Phone (.json)</button>
+          <button
+            type="button"
+            class="btn btn-ghost"
+            id="export-sync-bundle"
+            title="Exports device-<id>.json and replay-<id>-<month>.json matching ReplaySync.kt"
+          >
+            Export ReplaySync Bundle
+          </button>
+          <a class="btn btn-ghost" id="sync-tutorial-link" href="./tutorial.html#sync" target="_blank">How to Sync (Tutorial)</a>
+        </div>
+
+        <p class="status-msg" id="sync-msg"></p>
+
+        <details class="sync-details">
+          <summary>Tracker settings, deduplication &amp; quick phone checklist</summary>
+          <div class="sync-options">
+            <label class="check">
+              <input type="checkbox" id="opt-dedup" checked />
+              <span>Auto-deduplicate plays previously exported to Android</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="opt-ytm" checked />
+              <span>Track YouTube Music (music.youtube.com)</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="opt-web" checked />
+              <span>Track BitChord Web (bitchord-8bw.pages.dev)</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="opt-enrich" checked />
+              <span>Auto-resolve missing album &amp; artist metadata</span>
+            </label>
+          </div>
+
+          <ol class="guide-steps">
+            <li>On Android: <strong>Settings → Your data → Export data</strong> and send the <code>.json</code> file to your Mac/PC.</li>
+            <li>Click <strong>Put Phone Sync File (.json)</strong> above (or drop the file into the dashed box) to merge Phone + Browser history.</li>
+            <li>Click <strong>Export Merged Backup for Phone (.json)</strong>, transfer it to Android, and import it under <strong>Settings → Your data → Import data</strong>.</li>
+          </ol>
+
+          <div class="sync-danger">
+            <button class="link-btn" id="clear-peer">Remove imported phone snapshot</button>
+            <button class="link-btn" id="clear-local">Clear browser stats</button>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <!-- Fullscreen Replay Story Overlay -->
+    <div class="story-modal hidden" id="story-modal" role="dialog" aria-modal="true" aria-label="Replay Story">
+      <div class="story-shell">
+        <div class="story-progress" id="story-progress"></div>
+        <div class="story-topbar">
+          <span class="story-brand">BitChord Replay</span>
+          <button class="story-close" id="story-close" aria-label="Close story">✕</button>
+        </div>
+        <div class="story-stage" id="story-stage"></div>
+        <div class="story-nav">
+          <button class="story-btn" id="story-prev">← Prev</button>
+          <span class="story-counter" id="story-counter">1 / 5</span>
+          <button class="story-btn" id="story-next">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <script defer src="./replay.js"></script>
+  </body>
+</html>

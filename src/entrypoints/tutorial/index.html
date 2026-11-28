@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <title>BitChord Setup &amp; Sync Tutorial</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..800&display=swap" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="hero">
+        <div class="hero-brand">
+          <img src="/icon/48.png" width="44" height="44" alt="" />
+          <div>
+            <h1>BitChord Extension Guide</h1>
+            <p class="subtitle">Connect BitChord Web (<span id="version-badge">v0.5.1</span>), Search Browser, Chrome, Firefox &amp; Android Replay</p>
+          </div>
+        </div>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" id="btn-open-web" href="https://bitchord-8bw.pages.dev/home" target="_blank">Open BitChord Web Player ↗</a>
+          <a class="btn btn-secondary" id="btn-open-replay" href="./replay.html">Open Replay &amp; Sync</a>
+          <a class="btn btn-ghost" href="https://bitchord.kushagrasingh.in/" target="_blank">Landing Page ↗</a>
+        </div>
+      </header>
+
+      <section class="card status-card">
+        <div class="card-top">
+          <div>
+            <h2>1. Live Extension Connection Check</h2>
+            <p class="muted">Verify your browser worker, signed-in accounts, and music tabs are connected right now.</p>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-ghost btn-sm" id="check-status">Re-check Status</button>
+            <button class="btn btn-primary btn-sm" id="reload-worker">Reload Extension Worker</button>
+          </div>
+        </div>
+        <div class="status-grid" id="status-grid"></div>
+      </section>
+
+      <section class="card">
+        <h2>2. Browser Setup Instructions</h2>
+        <p class="muted">Choose your browser below. Always click <strong>Reload</strong> after updating the extension files on disk so the background worker picks up changes.</p>
+
+        <div class="browser-tabs" id="browser-tabs">
+          <button data-browser="search" class="active">Search Browser (Mac)</button>
+          <button data-browser="chrome">Google Chrome</button>
+          <button data-browser="firefox">Mozilla Firefox</button>
+        </div>
+
+        <div class="browser-pane" id="pane-search">
+          <ol class="steps">
+            <li>Open Search Browser → <strong>Extensions</strong> settings and load the unpacked folder <code>bitchord-extension-chrome (0.4.4)</code>.</li>
+            <li>After any extension update, <strong>toggle BitChord Off and back On</strong> (or click <strong>Reload Extension Worker</strong> above) so WebKit clears cached scripts and starts the updated background worker.</li>
+            <li>Visit <a href="https://music.youtube.com/" target="_blank">music.youtube.com</a> and make sure you are signed into your Google/YouTube account.</li>
+            <li>Open <a href="https://bitchord-8bw.pages.dev/home" target="_blank">bitchord-8bw.pages.dev/home</a> and reload the tab once. Search Browser uses BitChord's built-in <code>proxy.fetch</code> bridge automatically so Home, Search, and streaming work without WebKit CORS errors.</li>
+          </ol>
+        </div>
+
+        <div class="browser-pane hidden" id="pane-chrome">
+          <ol class="steps">
+            <li>Open <code>chrome://extensions</code> and enable <strong>Developer mode</strong> in the top-right corner.</li>
+            <li>Click <strong>Load unpacked</strong> and select the <code>bitchord-extension-chrome (0.4.4)</code> folder.</li>
+            <li>When files update on disk, click the circular <strong>Reload (⟳)</strong> icon on the BitChord card in <code>chrome://extensions</code>.</li>
+            <li>Pin BitChord in your Chrome toolbar to view your live connected YouTube Music, Spotify, Discord, and Replay summary anytime.</li>
+          </ol>
+        </div>
+
+        <div class="browser-pane hidden" id="pane-firefox">
+          <ol class="steps">
+            <li>Open <code>about:debugging#/runtime/this-firefox</code> (or Add-on loader).</li>
+            <li>Click <strong>Load Temporary Add-on…</strong> and select <code>bitchord-extension-firefox (0.4.4)/manifest.json</code>.</li>
+            <li>Grant host permissions when prompted for YouTube Music, Spotify, and BitChord Web.</li>
+            <li>Click <strong>Reload</strong> on the BitChord add-on entry whenever the extension bundle is rebuilt.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="card" id="sync">
+        <h2>3. Sync Browser Listening With BitChord Android</h2>
+        <p class="muted">
+          Because BitChord Android stores Replay locally on your phone (with optional backup JSON files) and has no central cloud server, the extension merges both histories locally with smart deduplication.
+        </p>
+
+        <div class="flow-grid">
+          <div class="flow-step">
+            <span class="step-num">Step 1</span>
+            <h3>Listen in Browser</h3>
+            <p>Play tracks on <strong>bitchord-8bw.pages.dev/home</strong> or <strong>music.youtube.com</strong>. The extension logs seconds every 3 seconds and saves plays to browser Replay.</p>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">Step 2</span>
+            <h3>Export From Phone</h3>
+            <p>In BitChord Android, go to <strong>Settings → Your data → Export data</strong> and save/send the <code>bitchord-backup.json</code> file to your Mac/PC (AirDrop, LocalSend, or USB).</p>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">Step 3</span>
+            <h3>Put File Into Browser Replay</h3>
+            <p>Open <strong>Replay &amp; Sync</strong>, click <strong>Put Phone Sync File (.json)</strong> (or drag &amp; drop it). Your Phone + Browser listening charts merge instantly.</p>
+          </div>
+          <div class="flow-step">
+            <span class="step-num">Step 4</span>
+            <h3>Send Merged Backup Back</h3>
+            <p>Click <strong>Export Merged Backup for Phone (.json)</strong>, send it back to your phone, and choose <strong>Settings → Your data → Import data</strong>. Next time you sync, duplicates are automatically subtracted.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>4. Troubleshooting Quick Reference</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <h3>"proxy.fetch isn't available in this version of the extension"</h3>
+            <p>Search Browser kept an older <code>background.js</code> worker in memory after updating files on disk. Click <strong>Reload Extension Worker</strong> at the top of this page (or toggle BitChord Off/On in Search Browser's Extensions settings), then reload <code>bitchord-8bw.pages.dev/home</code>.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Nothing shows in browser Replay after playing music</h3>
+            <p>Open <strong>Replay &amp; Sync → Live Tracker Log</strong> and click <strong>Sync Open Tabs</strong>. Verify your open music tab appears under Connected Tabs and let a song play for at least 3–5 seconds. Make sure <em>Track BitChord Web</em> and <em>Track YouTube Music</em> are checked under Tracker settings.</p>
+          </div>
+          <div class="faq-item">
+            <h3>YouTube Music shows "Not signed in" or "Couldn't read session"</h3>
+            <p>Open <a href="https://music.youtube.com/" target="_blank">music.youtube.com</a> in the same browser profile, sign into Google, then click <strong>Re-check Status</strong> above or <strong>Retry</strong> in the extension popup.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script defer src="./tutorial.js"></script>
+  </body>
+</html>

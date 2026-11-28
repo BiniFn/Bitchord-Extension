@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="light dark" />
+    <title>BitChord</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&display=swap" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="header">
+      <img class="logo" src="/icon/32.png" width="24" height="24" alt="" />
+      <span class="name">BitChord</span>
+      <span class="version" id="version"></span>
+    </header>
+    <section class="now-playing hidden" id="now-playing"></section>
+    <ul class="group" id="integrations"></ul>
+    <section class="group replay-card" id="replay-card"></section>
+    <div class="links">
+      <a class="site" id="site" target="_blank" rel="noreferrer">Open BitChord Web</a>
+      <a class="site secondary-link" href="https://music.youtube.com/" target="_blank" rel="noreferrer">YouTube Music</a>
+      <a class="site secondary-link" id="open-tutorial" href="./tutorial.html" target="_blank" rel="noreferrer">Setup Guide</a>
+    </div>
+    <script defer src="./popup.js"></script>
+  </body>
+</html>

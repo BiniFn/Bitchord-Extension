@@ -1,0 +1,55 @@
+BitChord Fan Extension Contribute-Back Free License
+====================================================
+
+Copyright (c) 2026 BiniFn (https://github.com/BiniFn/Bitchord-Extension)
+
+This software is a fan-made browser extension suite and companion tools for
+the BitChord web player and Android app ecosystem. It is an independent fan
+project and is NOT affiliated with, endorsed by, or officially connected to the
+BitChord project or its creator (kushagrasinghx). Upstream BitChord concepts,
+bridge protocol compatibility, and backup schemas remain credited to
+https://github.com/kushagrasinghx/BitChord under its respective GNU GPL v3
+license where applicable.
+
+PERMISSIONS & CONDITIONS
+------------------------
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software with the following rights and strict conditions:
+
+1. Contribute, Modify, Use, and Sell:
+   You ARE permitted to use, copy, modify, fork, contribute to this
+   repository, run your own modified instances, distribute, and even sell
+   copies or services incorporating the Software, provided you comply strictly
+   with the Contribute-Back Requirement in Section 2.
+
+2. Mandatory Contribute-Back Requirement ("Share Your Changes Back"):
+   No person or organization may create, deploy, redistribute, or sell any
+   modification, fork, custom instance, or derivative work of this Software
+   WITHOUT contributing those modifications back. Specifically:
+   - Any code changes, improvements, bug fixes, custom builds, or enhancements
+     you make to your instance or derivative work MUST be contributed back to
+     https://github.com/BiniFn/Bitchord-Extension (via public pull request
+     or publicly accessible source repository clearly linked and licensed under
+     these exact same terms) prior to or concurrently with any release,
+     deployment, or commercial sale.
+   - Closed-source forks, private commercial modifications withheld from the
+     repository, or selling/distributing modified versions without
+     contributing your source changes back to this repository are strictly
+     prohibited.
+
+3. Preserve Attribution, Non-Affiliation Notice & License:
+   All copies, forks, sales, and derivative distributions must retain this
+   LICENSE file, preserve attribution to upstream BitChord
+   (kushagrasinghx/BitChord) and contributors, and clearly keep the disclaimer
+   stating there is no official affiliation with the BitChord project.
+
+4. No Warranty:
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+   FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+   DEALINGS IN THE SOFTWARE.
