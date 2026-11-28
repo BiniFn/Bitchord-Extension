@@ -1,55 +1,140 @@
-BitChord Fan Extension Contribute-Back Free License
-====================================================
+BitChord Fan Extension Personal Use & Contribute-Back License
+============================================================
 
 Copyright (c) 2026 BiniFn (https://github.com/BiniFn/Bitchord-Extension)
 
 This software is a fan-made browser extension suite and companion tools for
 the BitChord web player and Android app ecosystem. It is an independent fan
 project and is NOT affiliated with, endorsed by, or officially connected to the
-BitChord project or its creator (kushagrasinghx). Upstream BitChord concepts,
-bridge protocol compatibility, and backup schemas remain credited to
-https://github.com/kushagrasinghx/BitChord under its respective GNU GPL v3
-license where applicable.
+BitChord project or its creator (kushagrasinghx).
+
+Upstream BitChord concepts, bridge protocol compatibility, and backup schemas
+remain credited to https://github.com/kushagrasinghx/BitChord under their
+respective GNU GPL v3 license where applicable.
 
 PERMISSIONS & CONDITIONS
 ------------------------
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software with the following rights and strict conditions:
+of this software and its associated documentation files (the "Software"),
+subject to the following strict conditions:
 
-1. Contribute, Modify, Use, and Sell:
-   You ARE permitted to use, copy, modify, fork, contribute to this
-   repository, run your own modified instances, distribute, and even sell
-   copies or services incorporating the Software, provided you comply strictly
-   with the Contribute-Back Requirement in Section 2.
+1. PERSONAL USE ONLY:
 
-2. Mandatory Contribute-Back Requirement ("Share Your Changes Back"):
-   No person or organization may create, deploy, redistribute, or sell any
-   modification, fork, custom instance, or derivative work of this Software
-   WITHOUT contributing those modifications back. Specifically:
-   - Any code changes, improvements, bug fixes, custom builds, or enhancements
-     you make to your instance or derivative work MUST be contributed back to
-     https://github.com/BiniFn/Bitchord-Extension (via public pull request
-     or publicly accessible source repository clearly linked and licensed under
-     these exact same terms) prior to or concurrently with any release,
-     deployment, or commercial sale.
-   - Closed-source forks, private commercial modifications withheld from the
-     repository, or selling/distributing modified versions without
-     contributing your source changes back to this repository are strictly
-     prohibited.
+   You ARE permitted to:
+   - Download and use the Software for personal purposes.
+   - Study, inspect, and understand its source code.
+   - Modify, customize, and maintain your own local instance.
+   - Create private backups for personal use.
+   - Submit contributions, improvements, and bug fixes to the official
+     repository at https://github.com/BiniFn/Bitchord-Extension.
 
-3. Preserve Attribution, Non-Affiliation Notice & License:
-   All copies, forks, sales, and derivative distributions must retain this
-   LICENSE file, preserve attribution to upstream BitChord
-   (kushagrasinghx/BitChord) and contributors, and clearly keep the disclaimer
-   stating there is no official affiliation with the BitChord project.
+   These permissions apply strictly to your own personal use. They do NOT
+   grant permission to sell, redistribute, publish, share, or provide copies
+   of the Software to other individuals or organizations.
 
-4. No Warranty:
+2. MANDATORY CONTRIBUTE-BACK REQUIREMENT ("SHARE YOUR CHANGES BACK"):
+
+   All modifications, improvements, bug fixes, custom source changes, and
+   enhancements made to your local instance MUST be contributed back to:
+
+   https://github.com/BiniFn/Bitchord-Extension
+
+   Specifically:
+   - All modifications must be submitted through a public pull request or
+     made available to the official repository under these same terms.
+   - Keeping modified source code, improvements, or custom forks private
+     without contributing them back is strictly prohibited.
+   - Contributions must preserve the original attribution and applicable
+     licensing notices.
+   - This requirement applies even when modifications are made exclusively
+     on your personal computer or device.
+
+3. STRICT NO REDISTRIBUTION POLICY:
+
+   You are STRICTLY PROHIBITED from distributing, sharing, publishing,
+   transferring, sublicensing, or making copies of the Software available
+   to other people.
+
+   This restriction includes, but is not limited to:
+   - Original copies downloaded from the official repository.
+   - Modified copies or customized local instances.
+   - Forks and derivative versions.
+   - Compiled builds, packaged extensions, executables, and installation files.
+   - Modified source code and downloadable archives.
+   - Copies uploaded to other repositories, websites, file-sharing platforms,
+     or application stores.
+
+   You may NOT give your personal copy to another person, even for free.
+   You may NOT upload your modified version for public or private distribution.
+   You may NOT provide copies to friends, communities, customers, or other
+   third parties.
+
+   The only permitted public sharing of modifications is through the
+   mandatory contribution process described in Section 2.
+
+4. NO SELLING OR COMMERCIAL DISTRIBUTION:
+
+   You are STRICTLY PROHIBITED from:
+   - Selling original or modified copies of the Software.
+   - Charging money for access to builds, forks, or customized versions.
+   - Offering the Software as part of a paid product or downloadable package.
+   - Monetizing the redistribution or provision of copies.
+   - Selling installation packages, compiled builds, or derivative versions.
+   - Offering hosting or services that provide third parties with access to
+     downloadable or transferable copies of the Software.
+
+   No commercial sale, licensing, or redistribution rights are granted
+   under this license.
+
+5. PRESERVE ATTRIBUTION, COPYRIGHT & NON-AFFILIATION:
+
+   All permitted copies and local instances must retain the original copyright
+   notices, attribution, and this LICENSE file.
+
+   You must preserve attribution to BiniFn and the upstream BitChord project
+   (kushagrasinghx/BitChord), as applicable.
+
+   The disclaimer stating that this is an independent fan project and is not
+   officially affiliated with BitChord must remain intact.
+
+6. NO TRANSFER OF RIGHTS:
+
+   You may not sublicense, transfer, sell, or grant your permissions under
+   this license to another individual or organization.
+
+   Receiving, downloading, or accessing the Software does not grant anyone
+   ownership of the Software or additional rights beyond those explicitly
+   provided here.
+
+7. LICENSE VIOLATIONS:
+
+   Any violation of these conditions constitutes a breach of this license.
+   Upon violation, your permissions under this license terminate to the extent
+   permitted by applicable law.
+
+   Existing recipients' rights under applicable third-party licenses remain
+   unaffected.
+
+8. THIRD-PARTY SOFTWARE:
+
+   This license applies only to original work owned by BiniFn.
+
+   Third-party components, dependencies, and code originating from other
+   projects remain governed by their respective licenses.
+
+   Nothing in this license overrides or removes rights granted by applicable
+   third-party licenses, including the GNU GPL v3.
+
+9. NO WARRANTY:
+
    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-   FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-   DEALINGS IN THE SOFTWARE.
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+   DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+   OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+   USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+END OF LICENSE
